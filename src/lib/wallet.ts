@@ -37,3 +37,10 @@ export async function getBalanceEth(seed) {
   const balanceWei = await account.getBalance();
   return (Number(balanceWei) / 1e18).toFixed(5);
 }
+
+export async function sendTip(seed, toAddress, amountEth) {
+  const account = await getAccount(seed);
+  const amountWei = BigInt(Math.round(parseFloat(amountEth) * 1e18));
+  const tx = await account.sendTransaction({ to: toAddress, value: amountWei });
+  return tx.hash;
+}
