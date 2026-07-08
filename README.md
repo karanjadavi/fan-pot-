@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Fan Pot ⚽
 
-## Getting Started
+**Tether Developers Cup — WDK track.** A self-custodial group-tipping wallet for
+matchday watch parties. Every fan holds their own keys; Fan Pot never touches
+a private key or runs a backend custodian.
 
-First, run the development server:
+## The idea
+
+Start a "pot" for tonight's match, share the pot code with friends, and tip
+in real time as the game happens. At full time, the pot creator sends the
+payout in one transaction — split to a player's charity wallet, a friend, or
+wherever the group decides.
+
+Everything is signed locally by each fan's own [WDK](https://wdk.tether.io)
+wallet. Fan Pot itself is stateless — it never sees a seed phrase, and holds
+no funds of its own.
+
+## Track: WDK (Wallets)
+
+- `@tetherto/wdk` core + `@tetherto/wdk-wallet-evm` for self-custodial EVM
+  accounts (Sepolia testnet).
+- Wallet creation happens entirely client-side: `WDK.getRandomSeedPhrase()`
+  generates the mnemonic in the browser, shown to the user as their "Squad
+  Sheet" — a numbered 12-word team sheet, never sent anywhere.
+- Every tip and payout is a real signed transaction via
+  `account.sendTransaction(...)`, confirmed on Sepolia.
+
+## Running it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. On first load you get a fresh wallet and a
+12-word seed phrase (tap Reveal to see it — that's your "Squad Sheet"). To
+send a real tip, fund that address with Sepolia testnet ETH, e.g. from
+https://sepolia-faucet.pk910.de or https://cloud.google.com/application/web3/faucet/ethereum/sepolia.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To create a pot: pick a crest, name the pot, hit **Kick off**. Share the pot
+code with friends — they open the app, hit **Join a pot**, enter the code.
+Everyone tips from their own wallet; the pot creator triggers the payout
+once the match ends.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What is demo-only (and why)
 
-## Learn More
+- **Seed phrase in localStorage.** Keeps the flow reproducible during a live
+  demo. A production version would use hardware-backed key storage (secure
+  enclave / passkey-wrapped) instead.
+- **Pot state in localStorage, not a shared backend.** This runs same-origin,
+  so multiple browser tabs on one machine demonstrate the multi-fan flow
+  without standing up infrastructure for the hackathon deadline. Every
+  contribution is still individually signed by each fan's own wallet.
 
-To learn more about Next.js, take a look at the following resources:
+## Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js (App Router) + `@tetherto/wdk` + `@tetherto/wdk-wallet-evm`, on
+Ethereum Sepolia testnet.
