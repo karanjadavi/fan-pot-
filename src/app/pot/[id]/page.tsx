@@ -5,13 +5,13 @@ import { WalletProvider, useWallet } from "@/lib/WalletContext";
 import { getPot, addContribution, setPayout, potTotal } from "@/lib/pots";
 import { sendTip } from "@/lib/wallet";
 
-function PotInner({ id }) {
+function PotInner({ id }: { id: string }) {
   const { seed, address } = useWallet();
-  const [pot, setPot] = useState(null);
-  const [amount, setAmount] = useState("0.001");
-  const [status, setStatus] = useState(null);
-  const [sending, setSending] = useState(false);
-  const [payoutAddr, setPayoutAddr] = useState("");
+  const [pot, setPot] = useState<any>(null);
+  const [amount, setAmount] = useState<string>("0.001");
+  const [status, setStatus] = useState<string | null>(null);
+  const [sending, setSending] = useState<boolean>(false);
+  const [payoutAddr, setPayoutAddr] = useState<string>("");
 
   function refresh() {
     setPot(getPot(id));
@@ -21,6 +21,7 @@ function PotInner({ id }) {
     refresh();
     const t = setInterval(refresh, 2500);
     return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   async function handleTip() {
@@ -32,7 +33,7 @@ function PotInner({ id }) {
       addContribution(id, { address, amount, txHash, time: Date.now() });
       setStatus("Tip in! ⚽");
       refresh();
-    } catch (err) {
+    } catch (err: any) {
       setStatus("Couldn't send: " + (err?.message || "unknown error") + ". Fund this wallet with Sepolia ETH first.");
     } finally {
       setSending(false);
@@ -49,7 +50,7 @@ function PotInner({ id }) {
       setPayout(id, payoutAddr.trim(), txHash);
       setStatus("Payout sent. Full time.");
       refresh();
-    } catch (err) {
+    } catch (err: any) {
       setStatus("Couldn't pay out: " + (err?.message || "unknown error"));
     } finally {
       setSending(false);
@@ -127,7 +128,7 @@ function PotInner({ id }) {
         </div>
       ) : (
         <div style={{ marginBottom: 24 }}>
-          {pot.contributions.slice().reverse().map((c, i) => (
+          {pot.contributions.slice().reverse().map((c: any, i: number) => (
             <div key={i} style={{ display: "flex", justifyContent: "space-between", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 4, padding: "8px 12px", marginBottom: 8, fontSize: 12 }}>
               <span className="scoreboard">{c.address.slice(0, 6)}…{c.address.slice(-4)}</span>
               <span className="scoreboard" style={{ color: "var(--gold)" }}>{c.amount} ETH</span>
@@ -169,7 +170,7 @@ function PotInner({ id }) {
   );
 }
 
-export default function PotPage({ params }) {
+export default function PotPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
     <WalletProvider>
@@ -177,4 +178,3 @@ export default function PotPage({ params }) {
     </WalletProvider>
   );
 }
-

@@ -3,7 +3,16 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { loadOrCreateSeed, getAddress, getBalanceEth } from "./wallet";
 
-const WalletCtx = createContext({
+type WalletState = {
+  seed: string | null;
+  address: string | null;
+  balance: string | null;
+  isNew: boolean;
+  ready: boolean;
+  refreshBalance: () => Promise<void>;
+};
+
+const WalletCtx = createContext<WalletState>({
   seed: null,
   address: null,
   balance: null,
@@ -12,10 +21,10 @@ const WalletCtx = createContext({
   refreshBalance: async () => {},
 });
 
-export function WalletProvider({ children }) {
-  const [seed, setSeed] = useState(null);
-  const [address, setAddress] = useState(null);
-  const [balance, setBalance] = useState(null);
+export function WalletProvider({ children }: { children: React.ReactNode }) {
+  const [seed, setSeed] = useState<string | null>(null);
+  const [address, setAddress] = useState<string | null>(null);
+  const [balance, setBalance] = useState<string | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [ready, setReady] = useState(false);
 

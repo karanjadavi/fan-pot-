@@ -1,19 +1,19 @@
-﻿function readAll() {
+﻿function readAll(): Record<string, any> {
   const raw = window.localStorage.getItem("fanpot:pots");
   return raw ? JSON.parse(raw) : {};
 }
 
-function writeAll(pots) {
+function writeAll(pots: Record<string, any>) {
   window.localStorage.setItem("fanpot:pots", JSON.stringify(pots));
 }
 
-export function createPot(name, crest, createdBy) {
+export function createPot(name: string, crest: string, createdBy: string) {
   const pot = {
     id: Math.random().toString(36).slice(2, 8).toUpperCase(),
     name,
     crest,
     createdBy,
-    contributions: [],
+    contributions: [] as any[],
     createdAt: Date.now(),
   };
   const all = readAll();
@@ -22,12 +22,12 @@ export function createPot(name, crest, createdBy) {
   return pot;
 }
 
-export function getPot(id) {
+export function getPot(id: string): any {
   const all = readAll();
   return all[id] || null;
 }
 
-export function addContribution(id, contribution) {
+export function addContribution(id: string, contribution: any) {
   const all = readAll();
   const pot = all[id];
   if (!pot) return null;
@@ -36,7 +36,7 @@ export function addContribution(id, contribution) {
   return pot;
 }
 
-export function setPayout(id, to, txHash) {
+export function setPayout(id: string, to: string, txHash: string) {
   const all = readAll();
   const pot = all[id];
   if (!pot) return null;
@@ -46,6 +46,6 @@ export function setPayout(id, to, txHash) {
   return pot;
 }
 
-export function potTotal(pot) {
-  return pot.contributions.reduce((sum, c) => sum + parseFloat(c.amount), 0);
+export function potTotal(pot: any): number {
+  return pot.contributions.reduce((sum: number, c: any) => sum + parseFloat(c.amount), 0);
 }
